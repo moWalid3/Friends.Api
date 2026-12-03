@@ -8,20 +8,24 @@ public class Program
     {
         var builder = WebApplication.CreateBuilder(args);
 
-        builder.Services.AddControllers();
-        builder.Services.AddOpenApi();
+        builder
+            .AddApiServices()
+            .AddDatabase()
+            .AddErrorHandling();
 
         var app = builder.Build();
+
+        app.UseExceptionHandler();
+        app.UseHttpsRedirection();
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.MapControllers();
 
         if (app.Environment.IsDevelopment())
         {
             app.MapOpenApi();
             app.MapScalarApiReference();
         }
-
-        app.UseHttpsRedirection();
-
-        app.MapControllers();
 
         app.Run();
     }
