@@ -86,14 +86,45 @@ public class AuthService : IAuthService
         return member.ToUserDto(token);
     }
 
-    public Task<ErrorOr<UserDto>> RefreshToken()
+    public async Task<ErrorOr<UserDto>> RefreshTokenAsync(string? refreshToken, string newRefreshToken)
     {
-        throw new NotImplementedException();
+        if (refreshToken is null)
+        {
+            return AuthErrors.FailedRefreshToken();
+        }
+
+        var user = await _userManager.Users
+            .FirstOrDefaultAsync(user => user.RefreshToken == refreshToken
+                && user.RefreshTokenExpiry > DateTime.UtcNow);
+
+        if (user is null)
+        {
+            return AuthErrors.FailedRefreshToken();
+        }
+
+        user.RefreshToken = newRefreshToken;
+        user.RefreshTokenExpiry = DateTime.UtcNow.AddDays(_jwtSettings.Value.RefreshTokenExpirationInDays);
+        await _userManager.UpdateAsync(user);
+
+        var roles = await _userManager.GetRolesAsync(user);
+        var role = roles.First();
+
+        var member = await _dbContext.Members
+            .FirstOrDefaultAsync(member => member.UserId == user.Id);
+
+        var token = GenerateToken(user, role);
+        return member.ToUserDto(token);
     }
 
-    public Task Logout()
+    public async Task<ErrorOr<Success>> LogoutAsync(string userId)
     {
-        throw new NotImplementedException();
+        await _userManager.Users
+            .Where(user => user.Id == userId)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(user => user.RefreshToken, _ => null)
+                .SetProperty(user => user.RefreshTokenExpiry, _ => null));
+
+        return Result.Success;
     }
 
     private async Task<ErrorOr<AppUser>> RegisterUserAsync(

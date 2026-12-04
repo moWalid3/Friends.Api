@@ -1,4 +1,6 @@
-﻿namespace Friends.Api.Extensions;
+﻿using Friends.Api.Common;
+
+namespace Friends.Api.Extensions;
 
 public static class HttpResponseExtensions
 {
@@ -11,10 +13,10 @@ public static class HttpResponseExtensions
         {
             HttpOnly = true,
             Secure = true,
-            SameSite = SameSiteMode.Strict,
+            SameSite = SameSiteMode.None,
             Expires = DateTime.UtcNow.AddDays(expirationInDays)
         };
 
-        response.Cookies.Append("refreshToken", refreshToken, cookieOptions);
+        response.Cookies.Append(CookieNames.RefreshToken, refreshToken, cookieOptions);
     }
 }

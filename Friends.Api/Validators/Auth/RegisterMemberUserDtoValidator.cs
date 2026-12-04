@@ -31,19 +31,19 @@ public class RegisterMemberUserDtoValidator : AbstractValidator<RegisterMemberUs
 
         RuleFor(dto => dto.Description)
             .MaximumLength(500)
-            .WithMessage("Description can not exceed 50 characters");
+            .WithMessage("Description can not exceed 500 characters");
 
         RuleFor(dto => dto.City)
             .NotEmpty()
             .WithMessage("City must not be empty")
             .MaximumLength(100)
-            .WithMessage("City can not exceed 50 characters");
+            .WithMessage("City can not exceed 100 characters");
 
         RuleFor(dto => dto.Country)
             .NotEmpty()
             .WithMessage("Country must not be empty")
             .MaximumLength(100)
-            .WithMessage("Country can not exceed 50 characters");
+            .WithMessage("Country can not exceed 100 characters");
 
         RuleFor(dto => dto.Gender)
             .IsInEnum()

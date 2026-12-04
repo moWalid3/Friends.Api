@@ -9,14 +9,14 @@ public static class AuthMappings
     {
         return new Member
         {
-            Id = new Guid().ToString(),
+            Id = Guid.NewGuid().ToString(),
             Name = registerDto.Name,
             City = registerDto.City,
             Country = registerDto.Country,
             Gender = registerDto.Gender,
             DateOfBirth = registerDto.DateOfBirth,
             Description = registerDto.Description,
-            
+
             UserId = userId
         };
     }

@@ -3,6 +3,7 @@ using Friends.Api.DTOs.Auth;
 using Friends.Api.Extensions;
 using Friends.Api.Filters;
 using Friends.Api.Services.Contracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
@@ -29,7 +30,7 @@ public class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<UserDto>> Register(RegisterMemberUserDto registerDto)
     {
-        var refreshToken = RefreshToken.Generate();
+        var refreshToken = Common.RefreshToken.Generate();
 
         var result = await _authService.RegisterAsync(registerDto, refreshToken);
 
@@ -51,7 +52,7 @@ public class AuthController : ControllerBase
 
     public async Task<ActionResult<UserDto>> Login(LoginDto registerDto)
     {
-        var refreshToken = RefreshToken.Generate();
+        var refreshToken = Common.RefreshToken.Generate();
 
         var result = await _authService.LoginAsync(registerDto, refreshToken);
 
@@ -63,5 +64,40 @@ public class AuthController : ControllerBase
         Response.AppendRefreshTokenCookie(refreshToken, _jwtSettings.Value.RefreshTokenExpirationInDays);
 
         return Ok(result.Value);
+    }
+
+    [HttpPost("refresh-token")]
+    [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<UserDto>> RefreshToken()
+    {
+        var refreshToken = Request.Cookies[CookieNames.RefreshToken];
+
+        var newRefreshToken = Common.RefreshToken.Generate();
+
+        var result = await _authService.RefreshTokenAsync(refreshToken, newRefreshToken);
+
+        if (result.IsError)
+        {
+            return result.FirstError.ToProblem(this);
+        }
+
+        Response.AppendRefreshTokenCookie(newRefreshToken, _jwtSettings.Value.RefreshTokenExpirationInDays);
+
+        return Ok(result.Value);
+    }
+
+    [Authorize]
+    [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult> Logout()
+    {
+        var userId = User.GetId();
+
+        await _authService.LogoutAsync(userId);
+
+        Response.Cookies.Delete(CookieNames.RefreshToken);
+
+        return Ok();
     }
 }

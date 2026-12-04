@@ -12,4 +12,7 @@ public class AuthErrors
 
     public static Error InvalidEmailOrPassword() =>
         Error.Unauthorized(description: "The email or password is incorrect.");
+
+    public static Error FailedRefreshToken() =>
+        Error.Unauthorized(description: "Refresh token is missing or has expired. Please authenticate again.");
 }
