@@ -1,6 +1,19 @@
-﻿using Friends.Api.DataAccess;
+﻿using FluentValidation;
+using Friends.Api.Common;
+using Friends.Api.DataAccess;
+using Friends.Api.DTOs.Auth;
+using Friends.Api.Entities;
+using Friends.Api.Filters;
 using Friends.Api.Middleware;
+using Friends.Api.Services;
+using Friends.Api.Services.Contracts;
+using Friends.Api.Validators.Auth;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace Friends.Api;
 
@@ -15,10 +28,76 @@ public static class DependencyInjection
         return builder;
     }
 
+    public static WebApplicationBuilder AddApplicationServices(this WebApplicationBuilder builder)
+    {
+        builder.Services.AddScoped(typeof(ValidationFilter<>));
+        builder.Services.AddScoped<IAuthService, AuthService>();
+
+        builder.Services.AddScoped<IValidator<RegisterMemberUserDto>, RegisterMemberUserDtoValidator>();
+        builder.Services.AddScoped<IValidator<LoginDto>, LoginDtoValidator>();
+
+        return builder;
+    }
+
     public static WebApplicationBuilder AddDatabase(this WebApplicationBuilder builder)
     {
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("FriendsDb")));
+
+        return builder;
+    }
+
+    public static WebApplicationBuilder AddAuthenticationServices(this WebApplicationBuilder builder)
+    {
+        builder.Services
+            .AddIdentityCore<AppUser>(options => options.User.RequireUniqueEmail = true)
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<AppDbContext>();
+
+        builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("JwtSettings"));
+
+        JwtSettings jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>()
+            ?? throw new InvalidOperationException("JwtSettings section is not configured.");
+
+        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = jwtSettings.Issuer,
+                    ValidAudience = jwtSettings.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Key)),
+                    ClockSkew = TimeSpan.Zero
+                };
+
+                options.Events = new JwtBearerEvents
+                {
+                    OnChallenge = context =>
+                    {
+                        context.HandleResponse();
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+
+                        var problemDetails = new ProblemDetails
+                        {
+                            Status = StatusCodes.Status401Unauthorized,
+                            Title = "Unauthorized",
+                            Detail = "Authentication is required to access this resource.",
+                            Instance = context.Request.Path
+                        };
+
+                        return context.Response.WriteAsJsonAsync(
+                            problemDetails,
+                            options: null,
+                            contentType: "application/problem+json");
+                    }
+                };
+            });
+
+        builder.Services.AddAuthorization();
 
         return builder;
     }

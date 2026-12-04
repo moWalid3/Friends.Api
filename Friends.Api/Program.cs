@@ -10,7 +10,9 @@ public class Program
 
         builder
             .AddApiServices()
+            .AddApplicationServices()
             .AddDatabase()
+            .AddAuthenticationServices()
             .AddErrorHandling();
 
         var app = builder.Build();
