@@ -1,3 +1,4 @@
+using Friends.Api.Common;
 using Scalar.AspNetCore;
 
 namespace Friends.Api;
@@ -13,12 +14,14 @@ public class Program
             .AddApplicationServices()
             .AddDatabase()
             .AddAuthenticationServices()
-            .AddErrorHandling();
+            .AddErrorHandling()
+            .AddCorsPolicy();
 
         var app = builder.Build();
 
         app.UseExceptionHandler();
         app.UseHttpsRedirection();
+        app.UseCors(CorsOptions.PolicyName);
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapControllers();
