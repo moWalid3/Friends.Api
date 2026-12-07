@@ -31,7 +31,9 @@ public static class DependencyInjection
     public static WebApplicationBuilder AddApplicationServices(this WebApplicationBuilder builder)
     {
         builder.Services.AddScoped(typeof(ValidationFilter<>));
+
         builder.Services.AddScoped<IAuthService, AuthService>();
+        builder.Services.AddScoped<ILikesService, LikesService>();
 
         builder.Services.AddScoped<IValidator<RegisterMemberUserDto>, RegisterMemberUserDtoValidator>();
         builder.Services.AddScoped<IValidator<LoginDto>, LoginDtoValidator>();

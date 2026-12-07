@@ -2,7 +2,7 @@
 
 namespace Friends.Api.Errors;
 
-public class AuthErrors
+public static class AuthErrors
 {
     public static Error RegistrationFailed(string description) =>
         Error.Validation(description: description);
