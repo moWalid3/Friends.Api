@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207122034_AddLikes";
+    public override string LastMigrationId => "20261207183218_AddPhotos";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -162,6 +162,34 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TargetMemberId");
 
                 b.ToTable("Likes");
+            });
+
+        modelBuilder.Entity("Friends.Api.Entities.Photo", b =>
+            {
+                b.Property<string>("Id")
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<bool>("IsApproved")
+                    .HasColumnType("bit");
+
+                b.Property<string>("MemberId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<string>("PublicId")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("Url")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MemberId");
+
+                b.ToTable("Photos");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -343,6 +371,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("TargetMember");
             });
 
+        modelBuilder.Entity("Friends.Api.Entities.Photo", b =>
+            {
+                b.HasOne("Friends.Api.Entities.Member", "Member")
+                    .WithMany("Photos")
+                    .HasForeignKey("MemberId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Member");
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
             {
                 b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -399,6 +438,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("LikedByMembers");
 
                 b.Navigation("LikedMembers");
+
+                b.Navigation("Photos");
             });
 #pragma warning restore 612, 618
     }

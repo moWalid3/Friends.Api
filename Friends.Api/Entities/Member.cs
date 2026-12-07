@@ -20,4 +20,6 @@ public class Member
 
     public ICollection<MemberLike> LikedMembers { get; set; } = [];
     public ICollection<MemberLike> LikedByMembers { get; set; } = [];
+
+    public ICollection<Photo> Photos { get; set; } = [];
 }
