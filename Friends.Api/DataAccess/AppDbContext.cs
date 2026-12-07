@@ -9,6 +9,7 @@ namespace Friends.Api.DataAccess;
 public class AppDbContext : IdentityDbContext<AppUser>
 {
     public DbSet<Member> Members => Set<Member>();
+    public DbSet<MemberLike> Likes => Set<MemberLike>();
 
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
@@ -19,6 +20,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.ApplyConfiguration(new MemberConfiguration());
+        modelBuilder.ApplyConfiguration(new MemberLikeConfiguration());
 
         SeedRoles(modelBuilder);
     }

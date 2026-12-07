@@ -17,4 +17,7 @@ public class Member
 
     public required string UserId { get; set; }
     public AppUser? User { get; set; }
+
+    public ICollection<MemberLike> LikedMembers { get; set; } = [];
+    public ICollection<MemberLike> LikedByMembers { get; set; } = [];
 }

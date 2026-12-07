@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204165013_SeedRoles";
+    public override string LastMigrationId => "20261207122034_AddLikes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -147,6 +147,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UserId");
 
                 b.ToTable("Members");
+            });
+
+        modelBuilder.Entity("Friends.Api.Entities.MemberLike", b =>
+            {
+                b.Property<string>("SourceMemberId")
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<string>("TargetMemberId")
+                    .HasColumnType("nvarchar(450)");
+
+                b.HasKey("SourceMemberId", "TargetMemberId");
+
+                b.HasIndex("TargetMemberId");
+
+                b.ToTable("Likes");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -309,6 +324,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
+        modelBuilder.Entity("Friends.Api.Entities.MemberLike", b =>
+            {
+                b.HasOne("Friends.Api.Entities.Member", "SourceMember")
+                    .WithMany("LikedMembers")
+                    .HasForeignKey("SourceMemberId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Friends.Api.Entities.Member", "TargetMember")
+                    .WithMany("LikedByMembers")
+                    .HasForeignKey("TargetMemberId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.Navigation("SourceMember");
+
+                b.Navigation("TargetMember");
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
             {
                 b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -358,6 +392,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Friends.Api.Entities.Member", b =>
+            {
+                b.Navigation("LikedByMembers");
+
+                b.Navigation("LikedMembers");
             });
 #pragma warning restore 612, 618
     }
