@@ -8,5 +8,5 @@ namespace Friends.Api.Controllers;
 [Route("[controller]")]
 public class PhotosController : ControllerBase
 {
-    
+
 }

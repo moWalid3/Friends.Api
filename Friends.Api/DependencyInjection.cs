@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using CloudinaryDotNet;
+using FluentValidation;
 using Friends.Api.Common;
 using Friends.Api.DataAccess;
 using Friends.Api.DTOs.Auth;
@@ -34,6 +35,7 @@ public static class DependencyInjection
 
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<ILikesService, LikesService>();
+        builder.Services.AddScoped<IPhotoStorageService, CloudinaryPhotoStorageService>();
 
         builder.Services.AddScoped<IValidator<RegisterMemberUserDto>, RegisterMemberUserDtoValidator>();
         builder.Services.AddScoped<IValidator<LoginDto>, LoginDtoValidator>();
@@ -128,6 +130,23 @@ public static class DependencyInjection
                     .AllowCredentials();
             });
         });
+
+        return builder;
+    }
+
+    public static WebApplicationBuilder AddCloudinary(this WebApplicationBuilder builder)
+    {
+        var cloudinarySettings = builder.Configuration.GetSection(CloudinarySettings.SectionName).Get<CloudinarySettings>()
+            ?? throw new InvalidOperationException("CloudinarySettings section is not configured."); ;
+
+        var account = new Account(
+            cloudinarySettings.CloudName,
+            cloudinarySettings.ApiKey,
+            cloudinarySettings.ApiSecret);
+
+        var cloudinary = new Cloudinary(account) { Api = { Secure = true } };
+
+        builder.Services.AddSingleton(cloudinary);
 
         return builder;
     }
