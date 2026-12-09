@@ -67,7 +67,7 @@ public class LikesService : ILikesService
             MemberMappings.ToReadDtoProjection(true));
     }
 
-    public async Task<ErrorOr<PagedResult<ReadMemberDto>>> GetMembersWhoLikedMe(
+    public async Task<ErrorOr<PagedResult<ReadMemberDto>>> GetMembersWhoLikedMeAsync(
         string currentMemberId,
         PaginationParameters pagination)
     {
@@ -94,7 +94,7 @@ public class LikesService : ILikesService
         return result;
     }
 
-    public async Task<ErrorOr<PagedResult<ReadMemberDto>>> GetMutualLikes(
+    public async Task<ErrorOr<PagedResult<ReadMemberDto>>> GetMutualLikesAsync(
         string currentMemberId,
         PaginationParameters pagination)
     {

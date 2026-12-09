@@ -15,7 +15,8 @@ public class Program
             .AddDatabase()
             .AddAuthenticationServices()
             .AddErrorHandling()
-            .AddCorsPolicy();
+            .AddCorsPolicy()
+            .AddCloudinary();
 
         var app = builder.Build();
 

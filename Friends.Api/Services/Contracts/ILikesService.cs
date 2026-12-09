@@ -13,11 +13,11 @@ public interface ILikesService
         string currentMemberId,
         PaginationParameters pagination);
 
-    Task<ErrorOr<PagedResult<ReadMemberDto>>> GetMembersWhoLikedMe(
+    Task<ErrorOr<PagedResult<ReadMemberDto>>> GetMembersWhoLikedMeAsync(
         string currentMemberId,
         PaginationParameters pagination);
 
-    Task<ErrorOr<PagedResult<ReadMemberDto>>> GetMutualLikes(
+    Task<ErrorOr<PagedResult<ReadMemberDto>>> GetMutualLikesAsync(
         string currentMemberId,
         PaginationParameters pagination);
 }

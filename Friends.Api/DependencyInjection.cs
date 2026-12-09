@@ -39,6 +39,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<ILikesService, LikesService>();
         builder.Services.AddScoped<IPhotoStorageService, CloudinaryPhotoStorageService>();
         builder.Services.AddScoped<IPhotosService, PhotosService>();
+        builder.Services.AddScoped<IMembersService, MembersService>();
 
         builder.Services.AddScoped<IValidator<RegisterMemberUserDto>, RegisterMemberUserDtoValidator>();
         builder.Services.AddScoped<IValidator<LoginDto>, LoginDtoValidator>();
@@ -129,9 +130,13 @@ public static class DependencyInjection
             {
                 policy
                     .WithOrigins(corsOptions.AllowedOrigins)
+                    .AllowCredentials()
                     .AllowAnyMethod()
                     .AllowAnyHeader()
-                    .AllowCredentials();
+                    .WithExposedHeaders(
+                        ResponseHeaders.TotalCount,
+                        ResponseHeaders.TotalPages
+                    );
             });
         });
 

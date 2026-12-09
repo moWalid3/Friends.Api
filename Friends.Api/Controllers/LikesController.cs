@@ -59,7 +59,7 @@ public class LikesController : ControllerBase
     public async Task<ActionResult<List<ReadMemberDto>>> GetReceivedLikes(
         [FromQuery] PaginationParameters pagination)
     {
-        var result = await _likesService.GetMembersWhoLikedMe(User.GetId(), pagination);
+        var result = await _likesService.GetMembersWhoLikedMeAsync(User.GetId(), pagination);
 
         if (result.IsError)
         {
@@ -77,7 +77,7 @@ public class LikesController : ControllerBase
     public async Task<ActionResult<List<ReadMemberDto>>> GetMutualLikes(
         [FromQuery] PaginationParameters pagination)
     {
-        var result = await _likesService.GetMembersWhoLikedMe(User.GetId(), pagination);
+        var result = await _likesService.GetMutualLikesAsync(User.GetId(), pagination);
 
         if (result.IsError)
         {
