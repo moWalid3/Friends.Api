@@ -93,7 +93,7 @@ public class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult> Logout()
     {
-        var userId = User.GetId();
+        var userId = User.GetMemberId();
 
         await _authService.LogoutAsync(userId);
 

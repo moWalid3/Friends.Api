@@ -30,7 +30,7 @@ public class MembersController : ControllerBase
         [FromQuery] SortingParameters<MemberSortBy> sortingParameters)
     {
         var result = await _membersService.GetAllAsync(
-            User.GetId(), search, pagination, filteringParameters, sortingParameters);
+            User.GetMemberId(), search, pagination, filteringParameters, sortingParameters);
 
         if (result.IsError)
         {
@@ -40,5 +40,21 @@ public class MembersController : ControllerBase
         Response.AppendPaginationHeaders(result.Value);
 
         return Ok(result.Value.Items);
+    }
+
+    [HttpGet("{id}")]
+    [ProducesResponseType(typeof(ReadMemberDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<ReadMemberDetailDto>> GetById(string id)
+    {
+        var result = await _membersService.GetByIdAsync(User.GetMemberId(), id);
+
+        if (result.IsError)
+        {
+            return result.FirstError.ToProblem(this);
+        }
+
+        return Ok(result.Value);
     }
 }

@@ -43,7 +43,7 @@ public class PhotosController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<ReadPhotoDto>> AddPhoto([FromForm] CreatePhotoDto createDto)
     {
-        var result = await _photosService.UploadAsync(User.GetId(), createDto.File!);
+        var result = await _photosService.UploadAsync(User.GetMemberId(), createDto.File!);
 
         if (result.IsError)
         {
@@ -60,7 +60,7 @@ public class PhotosController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult> SetMainPhoto(string photoId)
     {
-        var result = await _photosService.SetMainPhotoAsync(User.GetId(), photoId);
+        var result = await _photosService.SetMainPhotoAsync(User.GetMemberId(), photoId);
 
         if (result.IsError)
         {
@@ -77,7 +77,7 @@ public class PhotosController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult> DeletePhoto(string photoId)
     {
-        var result = await _photosService.DeleteAsync(User.GetId(), photoId);
+        var result = await _photosService.DeleteAsync(User.GetMemberId(), photoId);
 
         if (result.IsError)
         {

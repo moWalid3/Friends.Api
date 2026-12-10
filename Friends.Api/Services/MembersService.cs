@@ -2,10 +2,12 @@
 using Friends.Api.CustomResults;
 using Friends.Api.DataAccess;
 using Friends.Api.DTOs.Members;
+using Friends.Api.Errors;
 using Friends.Api.Extensions;
 using Friends.Api.RequestParameters;
 using Friends.Api.RequestParameters.Member;
 using Friends.Api.Services.Contracts;
+using Microsoft.EntityFrameworkCore;
 
 namespace Friends.Api.Services;
 
@@ -47,5 +49,35 @@ public class MembersService : IMembersService
             .ToPagedResultAsync(pagination, member => member);
 
         return result;
+    }
+
+    public async Task<ErrorOr<ReadMemberDetailDto>> GetByIdAsync(string currentMemberId, string neededMemberId)
+    {
+        var member = await _dbContext.Members
+            .Select(member => new ReadMemberDetailDto
+            {
+                Id = member.Id,
+                Name = member.Name,
+                City = member.City,
+                Country = member.Country,
+                ImageUrl = member.ImageUrl,
+                DateOfBirth = member.DateOfBirth,
+                Gender = member.Gender,
+                Description = member.Description,
+                Created = member.Created,
+                LastActive = member.LastActive,
+
+                IsLiked = _dbContext.Likes.Any(like =>
+                    like.SourceMemberId == currentMemberId &&
+                    like.TargetMemberId == member.Id)
+            })
+            .FirstOrDefaultAsync(member => member.Id == neededMemberId);
+
+        if (member is null)
+        {
+            return MemberErrors.MemberNotFound(neededMemberId);
+        }
+
+        return member;
     }
 }

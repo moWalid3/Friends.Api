@@ -3,6 +3,7 @@ using Friends.Api.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Friends.Api.DataAccess;
 
@@ -25,6 +26,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
         modelBuilder.ApplyConfiguration(new PhotoConfiguration());
 
         SeedRoles(modelBuilder);
+        ConfigureDateTimeConverters(modelBuilder);
     }
 
     private static void SeedRoles(ModelBuilder builder)
@@ -45,5 +47,33 @@ public class AppDbContext : IdentityDbContext<AppUser>
         };
 
         builder.Entity<IdentityRole>().HasData(memberRole, librarianRole);
+    }
+
+    private static void ConfigureDateTimeConverters(ModelBuilder modelBuilder)
+    {
+        var dateTimeConverter = new ValueConverter<DateTime, DateTime>(
+            v => v.ToUniversalTime(),
+            v => DateTime.SpecifyKind(v, DateTimeKind.Utc)
+        );
+
+        var nullableDateTimeConverter = new ValueConverter<DateTime?, DateTime?>(
+            v => v.HasValue ? v.Value.ToUniversalTime() : null,
+            v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : null
+        );
+
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            foreach (var property in entityType.GetProperties())
+            {
+                if (property.ClrType == typeof(DateTime))
+                {
+                    property.SetValueConverter(dateTimeConverter);
+                }
+                else if (property.ClrType == typeof(DateTime?))
+                {
+                    property.SetValueConverter(nullableDateTimeConverter);
+                }
+            }
+        }
     }
 }

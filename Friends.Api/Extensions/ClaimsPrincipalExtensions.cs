@@ -4,7 +4,7 @@ namespace Friends.Api.Extensions;
 
 public static class ClaimsPrincipalExtensions
 {
-    public static string GetId(this ClaimsPrincipal user)
+    public static string GetMemberId(this ClaimsPrincipal user)
     {
         return user.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? throw new Exception("Cannot get user Id from token");

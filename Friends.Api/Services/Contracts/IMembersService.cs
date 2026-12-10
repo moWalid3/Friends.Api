@@ -14,4 +14,6 @@ public interface IMembersService
         PaginationParameters pagination,
         MemberFilteringParameters filteringParameters,
         SortingParameters<MemberSortBy> sortingParameters);
+
+    Task<ErrorOr<ReadMemberDetailDto>> GetByIdAsync(string currentMemberId, string neededMemberId);
 }

@@ -25,7 +25,7 @@ public class LikesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult> ToggleLike(string memberId)
     {
-        var result = await _likesService.ToggleAsync(User.GetId(), memberId);
+        var result = await _likesService.ToggleAsync(User.GetMemberId(), memberId);
 
         if (result.IsError)
         {
@@ -41,7 +41,7 @@ public class LikesController : ControllerBase
     public async Task<ActionResult<List<ReadMemberDto>>> GetSentLikes(
         [FromQuery] PaginationParameters pagination)
     {
-        var result = await _likesService.GetLikedMembersAsync(User.GetId(), pagination);
+        var result = await _likesService.GetLikedMembersAsync(User.GetMemberId(), pagination);
 
         if (result.IsError)
         {
@@ -59,7 +59,7 @@ public class LikesController : ControllerBase
     public async Task<ActionResult<List<ReadMemberDto>>> GetReceivedLikes(
         [FromQuery] PaginationParameters pagination)
     {
-        var result = await _likesService.GetMembersWhoLikedMeAsync(User.GetId(), pagination);
+        var result = await _likesService.GetMembersWhoLikedMeAsync(User.GetMemberId(), pagination);
 
         if (result.IsError)
         {
@@ -77,7 +77,7 @@ public class LikesController : ControllerBase
     public async Task<ActionResult<List<ReadMemberDto>>> GetMutualLikes(
         [FromQuery] PaginationParameters pagination)
     {
-        var result = await _likesService.GetMutualLikesAsync(User.GetId(), pagination);
+        var result = await _likesService.GetMutualLikesAsync(User.GetMemberId(), pagination);
 
         if (result.IsError)
         {
