@@ -4,6 +4,7 @@ using Friends.Api.DataAccess;
 using Friends.Api.DTOs.Members;
 using Friends.Api.Extensions;
 using Friends.Api.RequestParameters;
+using Friends.Api.RequestParameters.Member;
 using Friends.Api.Services.Contracts;
 
 namespace Friends.Api.Services;
@@ -18,11 +19,17 @@ public class MembersService : IMembersService
     }
 
     public async Task<ErrorOr<PagedResult<ReadMemberDto>>> GetAllAsync(
-        string currentMemberId, PaginationParameters pagination)
+        string currentMemberId,
+        string? search,
+        PaginationParameters pagination,
+        MemberFilteringParameters filteringParameters,
+        SortingParameters<MemberSortBy> sortingParameters)
     {
         var query = _dbContext.Members
             .Where(member => member.Id != currentMemberId)
-            .OrderBy(member => member.Id);
+            .ApplySearching(search)
+            .ApplyFiltering(filteringParameters)
+            .ApplySorting(sortingParameters);
 
         var result = await query
             .Select(member => new ReadMemberDto
