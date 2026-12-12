@@ -1,5 +1,6 @@
 ﻿using Friends.Api.DTOs.Members;
 using Friends.Api.Extensions;
+using Friends.Api.Filters;
 using Friends.Api.RequestParameters;
 using Friends.Api.RequestParameters.Member;
 using Friends.Api.Services.Contracts;
@@ -49,6 +50,24 @@ public class MembersController : ControllerBase
     public async Task<ActionResult<ReadMemberDetailDto>> GetById(string id)
     {
         var result = await _membersService.GetByIdAsync(User.GetMemberId(), id);
+
+        if (result.IsError)
+        {
+            return result.FirstError.ToProblem(this);
+        }
+
+        return Ok(result.Value);
+    }
+
+    [HttpPut]
+    [ServiceFilter(typeof(ValidationFilter<UpdateMemberDto>))]
+    [ProducesResponseType(typeof(ReadMemberDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<ReadMemberDetailDto>> Update(UpdateMemberDto updateDto)
+    {
+        var result = await _membersService.UpdateAsync(User.GetMemberId(), updateDto);
 
         if (result.IsError)
         {

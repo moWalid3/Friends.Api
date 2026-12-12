@@ -16,4 +16,6 @@ public interface IMembersService
         SortingParameters<MemberSortBy> sortingParameters);
 
     Task<ErrorOr<ReadMemberDetailDto>> GetByIdAsync(string currentMemberId, string neededMemberId);
+
+    Task<ErrorOr<ReadMemberDetailDto>> UpdateAsync(string currentMemberId, UpdateMemberDto updateDto);
 }

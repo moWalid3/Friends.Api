@@ -4,6 +4,7 @@ using Friends.Api.DataAccess;
 using Friends.Api.DTOs.Members;
 using Friends.Api.Errors;
 using Friends.Api.Extensions;
+using Friends.Api.Mapping;
 using Friends.Api.RequestParameters;
 using Friends.Api.RequestParameters.Member;
 using Friends.Api.Services.Contracts;
@@ -79,5 +80,23 @@ public class MembersService : IMembersService
         }
 
         return member;
+    }
+
+    public async Task<ErrorOr<ReadMemberDetailDto>> UpdateAsync(
+        string currentMemberId,
+        UpdateMemberDto updateDto)
+    {
+        var member = await _dbContext.Members.FindAsync(currentMemberId);
+
+        if (member is null)
+        {
+            return MemberErrors.MemberNotFound(currentMemberId);
+        }
+
+        member.UpdateFromDto(updateDto);
+
+        await _dbContext.SaveChangesAsync();
+
+        return member.ToReadDetailDto();
     }
 }

@@ -3,6 +3,7 @@ using FluentValidation;
 using Friends.Api.Common;
 using Friends.Api.DataAccess;
 using Friends.Api.DTOs.Auth;
+using Friends.Api.DTOs.Members;
 using Friends.Api.DTOs.Photos;
 using Friends.Api.Entities;
 using Friends.Api.Filters;
@@ -10,6 +11,7 @@ using Friends.Api.Middleware;
 using Friends.Api.Services;
 using Friends.Api.Services.Contracts;
 using Friends.Api.Validators.Auth;
+using Friends.Api.Validators.Members;
 using Friends.Api.Validators.Photos;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -44,6 +46,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IValidator<RegisterMemberUserDto>, RegisterMemberUserDtoValidator>();
         builder.Services.AddScoped<IValidator<LoginDto>, LoginDtoValidator>();
         builder.Services.AddScoped<IValidator<CreatePhotoDto>, CreatePhotoDtoValidator>();
+        builder.Services.AddScoped<IValidator<UpdateMemberDto>, UpdateMemberDtoValidator>();
 
         return builder;
     }
