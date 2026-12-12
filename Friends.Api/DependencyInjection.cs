@@ -4,6 +4,7 @@ using Friends.Api.Common;
 using Friends.Api.DataAccess;
 using Friends.Api.DTOs.Auth;
 using Friends.Api.DTOs.Members;
+using Friends.Api.DTOs.Messages;
 using Friends.Api.DTOs.Photos;
 using Friends.Api.Entities;
 using Friends.Api.Filters;
@@ -12,10 +13,12 @@ using Friends.Api.Services;
 using Friends.Api.Services.Contracts;
 using Friends.Api.Validators.Auth;
 using Friends.Api.Validators.Members;
+using Friends.Api.Validators.Messages;
 using Friends.Api.Validators.Photos;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
@@ -28,6 +31,7 @@ public static class DependencyInjection
     {
         builder.Services.AddOpenApi();
         builder.Services.AddControllers();
+        builder.Services.AddSignalR();
         builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
         return builder;
@@ -35,10 +39,14 @@ public static class DependencyInjection
 
     public static WebApplicationBuilder AddApplicationServices(this WebApplicationBuilder builder)
     {
+        builder.Services.AddSingleton<PresenceTracker>();
+        builder.Services.AddSingleton<IUserIdProvider, MemberUserIdProvider>();
+
         builder.Services.AddScoped(typeof(ValidationFilter<>));
 
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<ILikesService, LikesService>();
+        builder.Services.AddScoped<IMessagesService, MessagesService>();
         builder.Services.AddScoped<IPhotoStorageService, CloudinaryPhotoStorageService>();
         builder.Services.AddScoped<IPhotosService, PhotosService>();
         builder.Services.AddScoped<IMembersService, MembersService>();
@@ -46,6 +54,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IValidator<RegisterMemberUserDto>, RegisterMemberUserDtoValidator>();
         builder.Services.AddScoped<IValidator<LoginDto>, LoginDtoValidator>();
         builder.Services.AddScoped<IValidator<CreatePhotoDto>, CreatePhotoDtoValidator>();
+        builder.Services.AddScoped<IValidator<SendMessageDto>, SendMessageDtoValidator>();
         builder.Services.AddScoped<IValidator<UpdateMemberDto>, UpdateMemberDtoValidator>();
 
         return builder;
@@ -88,6 +97,20 @@ public static class DependencyInjection
 
                 options.Events = new JwtBearerEvents
                 {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+                        var requestPath = context.HttpContext.Request.Path;
+
+                        if (!string.IsNullOrEmpty(accessToken) &&
+                            (requestPath.StartsWithSegments("/hubs/chat") ||
+                             requestPath.StartsWithSegments("/hubs/presence")))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
+                    },
                     OnChallenge = context =>
                     {
                         context.HandleResponse();

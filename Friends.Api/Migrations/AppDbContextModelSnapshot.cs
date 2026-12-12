@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207183218_AddPhotos";
+    public override string LastMigrationId => "20261212135519_AddMessages";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -164,6 +164,42 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Likes");
             });
 
+        modelBuilder.Entity("Friends.Api.Entities.Message", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Content")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<DateTime?>("DateRead")
+                    .HasColumnType("datetime2");
+
+                b.Property<DateTime>("MessageSent")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("RecipientId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<string>("SenderId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(450)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("RecipientId", "SenderId", "MessageSent");
+
+                b.HasIndex("SenderId", "RecipientId", "MessageSent");
+
+                b.ToTable("Messages");
+            });
+
         modelBuilder.Entity("Friends.Api.Entities.Photo", b =>
             {
                 b.Property<string>("Id")
@@ -177,6 +213,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(450)");
 
                 b.Property<string>("PublicId")
+                    .IsRequired()
                     .HasMaxLength(500)
                     .HasColumnType("nvarchar(500)");
 
@@ -369,6 +406,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("SourceMember");
 
                 b.Navigation("TargetMember");
+            });
+
+        modelBuilder.Entity("Friends.Api.Entities.Message", b =>
+            {
+                b.HasOne("Friends.Api.Entities.Member", "Recipient")
+                    .WithMany()
+                    .HasForeignKey("RecipientId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Friends.Api.Entities.Member", "Sender")
+                    .WithMany()
+                    .HasForeignKey("SenderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Recipient");
+
+                b.Navigation("Sender");
             });
 
         modelBuilder.Entity("Friends.Api.Entities.Photo", b =>

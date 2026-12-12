@@ -11,6 +11,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
 {
     public DbSet<Member> Members => Set<Member>();
     public DbSet<MemberLike> Likes => Set<MemberLike>();
+    public DbSet<Message> Messages => Set<Message>();
     public DbSet<Photo> Photos => Set<Photo>();
 
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
@@ -23,6 +24,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         modelBuilder.ApplyConfiguration(new MemberConfiguration());
         modelBuilder.ApplyConfiguration(new MemberLikeConfiguration());
+        modelBuilder.ApplyConfiguration(new MessageConfiguration());
         modelBuilder.ApplyConfiguration(new PhotoConfiguration());
 
         SeedRoles(modelBuilder);
