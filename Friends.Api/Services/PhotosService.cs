@@ -1,6 +1,7 @@
 ﻿using ErrorOr;
 using Friends.Api.DataAccess;
 using Friends.Api.DTOs.Photos;
+using Friends.Api.Entities;
 using Friends.Api.Errors;
 using Friends.Api.Mapping;
 using Friends.Api.Services.Contracts;
@@ -86,6 +87,23 @@ public class PhotosService : IPhotosService
             return PhotoErrors.PhotoNotFound(photoId);
         }
 
+        return await DeletePhotoAsync(photo);
+    }
+
+    public async Task<ErrorOr<Deleted>> DeleteAsync(string photoId)
+    {
+        var photo = await _dbContext.Photos.FirstOrDefaultAsync(photo => photo.Id == photoId);
+
+        if (photo is null)
+        {
+            return PhotoErrors.PhotoNotFound(photoId);
+        }
+
+        return await DeletePhotoAsync(photo);
+    }
+
+    private async Task<ErrorOr<Deleted>> DeletePhotoAsync(Photo photo)
+    {
         var result = await _photoStorageService.DeletePhotoAsync(photo.PublicId);
 
         if (result.IsError)

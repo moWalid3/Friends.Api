@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261212135519_AddMessages";
+    public override string LastMigrationId => "20261212191842_ConfigureAdminCredentials";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -96,6 +96,24 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                 b.ToTable("AspNetUsers");
+
+                b.HasData(
+                    new
+                    {
+                        Id = "e7e43e60-3af7-47a8-88c4-12090d115b75",
+                        AccessFailedCount = 0,
+                        ConcurrencyStamp = "2eec5f29-8db9-4cd7-9880-825eaa81b9cb",
+                        Email = "admin@gmail.com",
+                        EmailConfirmed = true,
+                        LockoutEnabled = false,
+                        NormalizedEmail = "ADMIN@GMAIL.COM",
+                        NormalizedUserName = "ADMIN@GMAIL.COM",
+                        PasswordHash = "AQAAAAIAAYagAAAAED3ge8UvqebyZJp5Nl3QkxEkkEvNvd33ajY3AkNIVq/lnwoanzhfnnRbP/Y5vCyVng==",
+                        PhoneNumberConfirmed = false,
+                        SecurityStamp = "d8e6e5d5-578a-4416-8a83-16aec775adfc",
+                        TwoFactorEnabled = false,
+                        UserName = "admin@gmail.com"
+                    });
             });
 
         modelBuilder.Entity("Friends.Api.Entities.Member", b =>
@@ -147,6 +165,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("UserId");
 
                 b.ToTable("Members");
+
+                b.HasData(
+                    new
+                    {
+                        Id = "6bc72192-a83e-4e15-8fcf-9963d012a54d",
+                        City = "Unknown",
+                        Country = "Unknown",
+                        Created = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                        DateOfBirth = new DateOnly(2000, 1, 1),
+                        Gender = 1,
+                        LastActive = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                        Name = "Admin",
+                        UserId = "e7e43e60-3af7-47a8-88c4-12090d115b75"
+                    });
             });
 
         modelBuilder.Entity("Friends.Api.Entities.MemberLike", b =>
@@ -269,6 +301,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         ConcurrencyStamp = "7e80cd17-8176-4668-819f-9377010db437",
                         Name = "Admin",
                         NormalizedName = "ADMIN"
+                    },
+                    new
+                    {
+                        Id = "5f5759d3-bcc0-490e-82ef-87bf1deb044b",
+                        ConcurrencyStamp = "959ccec3-4fc3-4760-a823-6144cbf23baf",
+                        Name = "Moderator",
+                        NormalizedName = "MODERATOR"
                     });
             });
 
@@ -357,6 +396,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("RoleId");
 
                 b.ToTable("AspNetUserRoles");
+
+                b.HasData(
+                    new
+                    {
+                        UserId = "e7e43e60-3af7-47a8-88c4-12090d115b75",
+                        RoleId = "4bcb3a23-758c-4c51-8973-af3cd49efbba"
+                    });
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>

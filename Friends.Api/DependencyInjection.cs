@@ -2,6 +2,7 @@
 using FluentValidation;
 using Friends.Api.Common;
 using Friends.Api.DataAccess;
+using Friends.Api.DTOs.Admin;
 using Friends.Api.DTOs.Auth;
 using Friends.Api.DTOs.Members;
 using Friends.Api.DTOs.Messages;
@@ -11,6 +12,7 @@ using Friends.Api.Filters;
 using Friends.Api.Middleware;
 using Friends.Api.Services;
 using Friends.Api.Services.Contracts;
+using Friends.Api.Validators.Admin;
 using Friends.Api.Validators.Auth;
 using Friends.Api.Validators.Members;
 using Friends.Api.Validators.Messages;
@@ -45,6 +47,7 @@ public static class DependencyInjection
         builder.Services.AddScoped(typeof(ValidationFilter<>));
 
         builder.Services.AddScoped<IAuthService, AuthService>();
+        builder.Services.AddScoped<IAdminService, AdminService>();
         builder.Services.AddScoped<ILikesService, LikesService>();
         builder.Services.AddScoped<IMessagesService, MessagesService>();
         builder.Services.AddScoped<IPhotoStorageService, CloudinaryPhotoStorageService>();
@@ -52,6 +55,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IMembersService, MembersService>();
 
         builder.Services.AddScoped<IValidator<RegisterMemberUserDto>, RegisterMemberUserDtoValidator>();
+        builder.Services.AddScoped<IValidator<EditRolesDto>, EditRolesDtoValidator>();
         builder.Services.AddScoped<IValidator<LoginDto>, LoginDtoValidator>();
         builder.Services.AddScoped<IValidator<CreatePhotoDto>, CreatePhotoDtoValidator>();
         builder.Services.AddScoped<IValidator<SendMessageDto>, SendMessageDtoValidator>();

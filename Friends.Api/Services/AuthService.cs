@@ -52,7 +52,7 @@ public class AuthService : IAuthService
 
         await transaction.CommitAsync();
 
-        var token = GenerateToken(member.Id, user.Email!, Roles.Member);
+        var token = GenerateToken(member.Id, user.Email!, [Roles.Member]);
         return member.ToUserDto(token);
     }
 
@@ -77,12 +77,11 @@ public class AuthService : IAuthService
         await _userManager.UpdateAsync(user);
 
         var roles = await _userManager.GetRolesAsync(user);
-        var role = roles.First();
 
         var member = await _dbContext.Members
             .FirstOrDefaultAsync(member => member.UserId == user.Id);
 
-        var token = GenerateToken(member.Id, user.Email!, role);
+        var token = GenerateToken(member.Id, user.Email!, roles);
         return member.ToUserDto(token);
     }
 
@@ -107,12 +106,11 @@ public class AuthService : IAuthService
         await _userManager.UpdateAsync(user);
 
         var roles = await _userManager.GetRolesAsync(user);
-        var role = roles.First();
 
         var member = await _dbContext.Members
             .FirstOrDefaultAsync(member => member.UserId == user.Id);
 
-        var token = GenerateToken(member.Id, user.Email!, role);
+        var token = GenerateToken(member.Id, user.Email!, roles);
         return member.ToUserDto(token);
     }
 
@@ -158,14 +156,14 @@ public class AuthService : IAuthService
         return user;
     }
 
-    private string GenerateToken(string memberId, string email, string role)
+    private string GenerateToken(string memberId, string email, IEnumerable<string> roles)
     {
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, memberId),
             new(JwtRegisteredClaimNames.Email, email),
-            new(ClaimTypes.Role, role),
         };
+        claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Value.Key));
 

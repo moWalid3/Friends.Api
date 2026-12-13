@@ -9,4 +9,5 @@ public interface IPhotosService
     Task<ErrorOr<ReadPhotoDto>> UploadAsync(string memberId, IFormFile file);
     Task<ErrorOr<Success>> SetMainPhotoAsync(string memberId, string photoId);
     Task<ErrorOr<Deleted>> DeleteAsync(string memberId, string photoId);
+    Task<ErrorOr<Deleted>> DeleteAsync(string photoId);
 }
