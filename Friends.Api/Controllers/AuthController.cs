@@ -97,7 +97,7 @@ public class AuthController : ControllerBase
 
         await _authService.LogoutAsync(userId);
 
-        Response.Cookies.Delete(CookieNames.RefreshToken);
+        Response.DeleteRefreshTokenCookie();
 
         return Ok();
     }

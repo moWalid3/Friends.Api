@@ -10,15 +10,15 @@ public static class HttpResponseExtensions
         string refreshToken,
         int expirationInDays)
     {
-        var cookieOptions = new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.None,
-            Expires = DateTime.UtcNow.AddDays(expirationInDays)
-        };
+        var cookieOptions = CreateRefreshTokenCookieOptions();
+        cookieOptions.Expires = DateTimeOffset.UtcNow.AddDays(expirationInDays);
 
         response.Cookies.Append(CookieNames.RefreshToken, refreshToken, cookieOptions);
+    }
+
+    public static void DeleteRefreshTokenCookie(this HttpResponse response)
+    {
+        response.Cookies.Delete(CookieNames.RefreshToken, CreateRefreshTokenCookieOptions());
     }
 
     public static void AppendPaginationHeaders<T>(
@@ -27,5 +27,16 @@ public static class HttpResponseExtensions
     {
         response.Headers.Append(ResponseHeaders.TotalCount, pagedResult.TotalCount.ToString());
         response.Headers.Append(ResponseHeaders.TotalPages, pagedResult.TotalPages.ToString());
+    }
+
+    private static CookieOptions CreateRefreshTokenCookieOptions()
+    {
+        return new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.None,
+            Path = "/"
+        };
     }
 }
